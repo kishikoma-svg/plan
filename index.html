@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>民法1周目</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="民法計画">
+
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --complete-bg: #e8f8f5;
+            --complete-border: #2ecc71;
+            --text-color: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)) 16px;
+            line-height: 1.5;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        header {
+            max-width: 600px;
+            margin: 0 auto 16px auto;
+            background: var(--card-bg);
+            padding: 16px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            margin: 0 0 12px 0;
+            font-size: 1.25rem;
+            color: var(--primary-color);
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .progress-container {
+            background: #e2e8f0;
+            border-radius: 20px;
+            height: 20px;
+            width: 100%;
+            position: relative;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: 0;
+            left: 0;
+            line-height: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 4px;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .filter-buttons button {
+            background: transparent;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .filter-buttons button.active {
+            background: var(--card-bg);
+            color: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .reset-btn {
+            background: #fee2e2;
+            color: #ef4444;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .schedule-grid {
+            max-width: 600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .day-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            transition: all 0.2s;
+            border: 1px solid #e2e8f0;
+        }
+
+        .day-card.completed {
+            background-color: var(--complete-bg);
+            border-color: var(--complete-border);
+        }
+
+        .day-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #edf2f7;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .day-num {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+
+        .day-date {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: #edf2f7;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        .day-card.completed .day-date {
+            background: rgba(46, 204, 113, 0.15);
+            color: #27ae60;
+        }
+
+        .day-tasks {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .task-group {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 8px 12px;
+        }
+
+        .day-card.completed .task-group {
+            background: rgba(255,255,255,0.5);
+            border-color: rgba(46, 204, 113, 0.2);
+        }
+
+        .group-title {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            letter-spacing: 0.05em;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            font-size: 0.95rem;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .task-item:not(:last-child) {
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .task-item input[type="checkbox"] {
+            transform: scale(1.3);
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .task-text {
+            transition: all 0.2s;
+        }
+
+        .task-text.checked {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            opacity: 0.6;
+        }
+
+        .break-day {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-style: italic;
+            text-align: center;
+            padding: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>民法サブノート1周目</h1>
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+            <div class="progress-text" id="progressText">0%</div>
+        </div>
+        <div class="controls">
+            <div class="filter-buttons">
+                <button id="btnAll" onclick="filterDays('all')">全表示</button>
+                <button id="btnActive" class="active" onclick="filterDays('active')">未完了</button>
+                <button id="btnCompleted" onclick="filterDays('completed')">完了</button>
+            </div>
+            <button class="reset-btn" onclick="resetAll()">リセット</button>
+        </div>
+    </header>
+
+    <div class="schedule-grid" id="scheduleGrid"></div>
+
+    <script>
+        // PDFから再抽出し、不一致部分を完全に修正した100日分のデータ
+        const scheduleData = [
+            { day: 1, date: "04/26", dow: "日", q1: "総則 問1", q2: "相続 問195", q3: "物権 問36", r1: "", r3: "", r7: "" },
+            { day: 2, date: "04/27", dow: "月", q1: "債権総論 問71", q2: "契約 問108", q3: "", r1: "総則問1 (D1)", r3: "", r7: "" },
+            { day: 3, date: "04/28", dow: "火", q1: "不法行為 問148", q2: "総則 問2", q3: "", r1: "債権総論問71 (D2)", r3: "", r7: "" },
+            { day: 4, date: "04/29", dow: "水", q1: "物権 問37", q2: "親族 問176", q3: "", r1: "不法行為問148 (D3)", r3: "総則問1 (D1)", r7: "" },
+            { day: 5, date: "04/30", dow: "木", q1: "債権総論 問72", q2: "契約 問109", q3: "", r1: "物権問37 (D4)", r3: "債権総論問71 (D2)", r7: "" },
+            { day: 6, date: "05/01", dow: "金", q1: "不法行為 問149", q2: "総則 問3", q3: "", r1: "債権総論問72 (D5)", r3: "不法行為問148 (D3)", r7: "" },
+            { day: 7, date: "05/02", dow: "土", q1: "物権 問38", q2: "不当利得 問144", q3: "総則 問4", r1: "不法行為問149 (D6)", r3: "物権問37 (D4)", r7: "" },
+            { day: 8, date: "05/03", dow: "日", q1: "債権総論 問73", q2: "契約 問110", q3: "総則 問5", r1: "物権問38 (D7)", r3: "債権総論問72 (D5)", r7: "総則問1 (D1)" },
+            { day: 9, date: "05/04", dow: "月", q1: "不法行為 問150", q2: "物権 問39", q3: "", r1: "債権総論問73 (D8)", r3: "不法行為問149 (D6)", r7: "債権総論問71 (D2)" },
+            { day: 10, date: "05/05", dow: "火", q1: "総則 問6", q2: "事務管理 問141", q3: "", r1: "不法行為問150 (D9)", r3: "物権問38 (D7)", r7: "不法行為問148 (D3)" },
+            { day: 11, date: "05/06", dow: "水", q1: "物権 問40", q2: "債権総論 問74", q3: "", r1: "総則問6 (D10)", r3: "債権総論問73 (D8)", r7: "物権問37 (D4)" },
+            { day: 12, date: "05/07", dow: "木", q1: "契約 問111", q2: "総則 問7", q3: "", r1: "物権問40 (D11)", r3: "不法行為問150 (D9)", r7: "債権総論問72 (D5)" },
+            { day: 13, date: "05/08", dow: "金", q1: "不法行為 問151", q2: "相続 問196", q3: "", r1: "契約問111 (D12)", r3: "総則問6 (D10)", r7: "不法行為問149 (D6)" },
+            { day: 14, date: "05/09", dow: "土", q1: "総則 問8", q2: "物権 問41", q3: "債権総論 問75", r1: "不法行為問151 (D13)", r3: "物権問40 (D11)", r7: "物権問38 (D7)" },
+            { day: 15, date: "05/10", dow: "日", q1: "契約 問112", q2: "不法行為 問152", q3: "総則 問9", r1: "総則問8 (D14)", r3: "契約問111 (D12)", r7: "債権総論問73 (D8)" },
+            { day: 16, date: "05/11", dow: "月", q1: "物権 問42", q2: "親族 問177", q3: "", r1: "契約問112 (D15)", r3: "不法行為問151 (D13)", r7: "不法行為問150 (D9)" },
+            { day: 17, date: "05/12", dow: "火", q1: "債権総論 問76", q2: "契約 問113", q3: "", r1: "物権問42 (D16)", r3: "総則問8 (D14)", r7: "総則問6 (D10)" },
+            { day: 18, date: "05/13", dow: "水", q1: "不法行為 問153", q2: "総則 問10", q3: "", r1: "債権総論問76 (D17)", r3: "契約問112 (D15)", r7: "物権問40 (D11)" },
+            { day: 19, date: "05/14", dow: "木", q1: "物権 問43", q2: "不当利得 問145", q3: "", r1: "不法行為問153 (D18)", r3: "物権問42 (D16)", r7: "契約問111 (D12)" },
+            { day: 20, date: "05/15", dow: "金", q1: "債権総論 問77", q2: "契約 問114", q3: "", r1: "物権問43 (D19)", r3: "債権総論問76 (D17)", r7: "不法行為問151 (D13)" },
+            { day: 21, date: "05/16", dow: "土", q1: "不法行為 問154", q2: "総則 問11", q3: "物権 問44", r1: "債権総論問77 (D20)", r3: "不法行為問153 (D18)", r7: "総則問8 (D14)" },
+            { day: 22, date: "05/17", dow: "日", q1: "債権総論 問78", q2: "事務管理 問142", q3: "総則 問12", r1: "不法行為問154 (D21)", r3: "物権問43 (D19)", r7: "契約問112 (D15)" },
+            { day: 23, date: "05/18", dow: "月", q1: "契約 問115", q2: "物権 問45", q3: "", r1: "債権総論問78 (D22)", r3: "債権総論問77 (D20)", r7: "物権問42 (D16)" },
+            { day: 24, date: "05/19", dow: "火", q1: "不法行為 問155", q2: "債権総論 問79", q3: "", r1: "契約問115 (D23)", r3: "不法行為問154 (D21)", r7: "債権総論問76 (D17)" },
+            { day: 25, date: "05/20", dow: "水", q1: "総則 問13", q2: "相続 問197", q3: "", r1: "不法行為問155 (D24)", r3: "債権総論問78 (D22)", r7: "不法行為問153 (D18)" },
+            { day: 26, date: "05/21", dow: "木", q1: "物権 問46", q2: "契約 問116", q3: "", r1: "総則問13 (D25)", r3: "契約問115 (D23)", r7: "物権問43 (D19)" },
+            { day: 27, date: "05/22", dow: "金", q1: "債権総論 問80", q2: "総則 問14", q3: "", r1: "物権問46 (D26)", r3: "不法行為問155 (D24)", r7: "債権総論問77 (D20)" },
+            { day: 28, date: "05/23", dow: "土", q1: "契約 問117", q2: "親族 問178", q3: "総則 問15", r1: "債権総論問80 (D27)", r3: "総則問13 (D25)", r7: "不法行為問154 (D21)" },
+            { day: 29, date: "05/24", dow: "日", q1: "不法行為 問156", q2: "物権 問47", q3: "総則 問16", r1: "契約問117 (D28)", r3: "物権問46 (D26)", r7: "債権総論問78 (D22)" },
+            { day: 30, date: "05/25", dow: "月", q1: "債権総論 問81", q2: "契約 問118", q3: "", r1: "不法行為問156 (D29)", r3: "債権総論問80 (D27)", r7: "契約問115 (D23)" },
+            { day: 31, date: "05/26", dow: "火", q1: "不法行為 問157", q2: "不当利得 問146", q3: "", r1: "債権総論問81 (D30)", r3: "契約問117 (D28)", r7: "不法行為問155 (D24)" },
+            { day: 32, date: "05/27", dow: "水", q1: "総則 問17", q2: "物権 問48", q3: "", r1: "不法行為問157 (D31)", r3: "不法行為問156 (D29)", r7: "総則問13 (D25)" },
+            { day: 33, date: "05/28", dow: "木", q1: "債権総論 問82", q2: "契約 問119", q3: "", r1: "総則問17 (D32)", r3: "債権総論問81 (D30)", r7: "物権問46 (D26)" },
+            { day: 34, date: "05/29", dow: "金", q1: "不法行為 問158", q2: "事務管理 問143", q3: "", r1: "債権総論問82 (D33)", r3: "不法行為問157 (D31)", r7: "債権総論問80 (D27)" },
+            { day: 35, date: "05/30", dow: "土", q1: "総則 問18", q2: "物権 問49", q3: "債権総論 問83", r1: "不法行為問158 (D34)", r3: "総則問17 (D32)", r7: "契約問117 (D28)" },
+            { day: 36, date: "05/31", dow: "日", q1: "契約 問120", q2: "不法行為 問159", q3: "総則 問19", r1: "総則問18 (D35)", r3: "債権総論問82 (D33)", r7: "不法行為問156 (D29)" },
+            { day: 37, date: "06/01", dow: "月", q1: "物権 問50", q2: "相続 問198", q3: "", r1: "契約問120 (D36)", r3: "不法行為問158 (D34)", r7: "債権総論問81 (D30)" },
+            { day: 38, date: "06/02", dow: "火", q1: "債権総論 問84", q2: "契約 問121", q3: "", r1: "物権問50 (D37)", r3: "総則問18 (D35)", r7: "不法行為問157 (D31)" },
+            { day: 39, date: "06/03", dow: "水", q1: "不法行為 問160", q2: "総則 問20", q3: "", r1: "債権総論問84 (D38)", r3: "契約問120 (D36)", r7: "総則問17 (D32)" },
+            { day: 40, date: "06/04", dow: "木", q1: "物権 問51", q2: "親族 問179", q3: "", r1: "不法行為問160 (D39)", r3: "物権問50 (D37)", r7: "債権総論問82 (D33)" },
+            { day: 41, date: "06/05", dow: "金", q1: "債権総論 問85", q2: "契約 問122", q3: "物権 問52", r1: "物権問51 (D40)", r3: "債権総論問84 (D38)", r7: "不法行為問158 (D34)" },
+            { day: 42, date: "06/06", dow: "土", q1: "不法行為 問161", q2: "総則 問21", q3: "", r1: "債権総論問85 (D41)", r3: "不法行為問160 (D39)", r7: "総則問18 (D35)" },
+            { day: 43, date: "06/07", dow: "日", q1: "債権総論 問86", q2: "不当利得 問147", q3: "総則 問22", r1: "不法行為問161 (D42)", r3: "物権問51 (D40)", r7: "契約問120 (D36)" },
+            { day: 44, date: "06/08", dow: "月", q1: "契約 問123", q2: "物権 問53", q3: "", r1: "債権総論問86 (D43)", r3: "債権総論問85 (D41)", r7: "物権問50 (D37)" },
+            { day: 45, date: "06/09", dow: "火", q1: "不法行為 問162", q2: "債権総論 問87", q3: "", r1: "契約問123 (D44)", r3: "不法行為問161 (D42)", r7: "債権総論問84 (D38)" },
+            { day: 46, date: "06/10", dow: "水", q1: "総則 問23", q2: "親族 問180", q3: "", r1: "不法行為問162 (D45)", r3: "債権総論問86 (D43)", r7: "不法行為問160 (D39)" },
+            { day: 47, date: "06/11", dow: "木", q1: "物権 問54", q2: "契約 問124", q3: "", r1: "総則問23 (D46)", r3: "契約問123 (D44)", r7: "物権問51 (D40)" },
+            { day: 48, date: "06/12", dow: "金", q1: "債権総論 問88", q2: "総則 問24", q3: "", r1: "物権問54 (D47)", r3: "不法行為問162 (D45)", r7: "債権総論問85 (D41)" },
+            { day: 49, date: "06/13", dow: "土", q1: "契約 問125", q2: "相続 問199", q3: "総則 問25", r1: "債権総論問88 (D48)", r3: "総則問23 (D46)", r7: "不法行為問161 (D42)" },
+            { day: 50, date: "06/14", dow: "日", q1: "不法行為 問163", q2: "物権 問55", q3: "総則 問26", r1: "契約問125 (D49)", r3: "物権問54 (D47)", r7: "債権総論問86 (D43)" },
+            { day: 51, date: "06/15", dow: "月", q1: "債権総論 問89", q2: "契約 問126", q3: "", r1: "不法行為問163 (D50)", r3: "債権総論問88 (D48)", r7: "契約問123 (D44)" },
+            { day: 52, date: "06/16", dow: "火", q1: "不法行為 問164", q2: "親族 問181", q3: "", r1: "債権総論問89 (D51)", r3: "契約問125 (D49)", r7: "不法行為問162 (D45)" },
+            { day: 53, date: "06/17", dow: "水", q1: "総則 問27", q2: "物権 問56", q3: "", r1: "不法行為問164 (D52)", r3: "不法行為問163 (D50)", r7: "総則問23 (D46)" },
+            { day: 54, date: "06/18", dow: "木", q1: "債権総論 問90", q2: "契約 問127", q3: "", r1: "総則問27 (D53)", r3: "債権総論問89 (D51)", r7: "物権問54 (D47)" },
+            { day: 55, date: "06/19", dow: "金", q1: "不法行為 問165", q2: "相続 問200", q3: "", r1: "債権総論問90 (D54)", r3: "不法行為問164 (D52)", r7: "債権総論問88 (D48)" },
+            { day: 56, date: "06/20", dow: "土", q1: "総則 問28", q2: "物権 問57", q3: "債権総論 問91", r1: "不法行為問165 (D55)", r3: "総則問27 (D53)", r7: "契約問125 (D49)" },
+            { day: 57, date: "06/21", dow: "日", q1: "契約 問128", q2: "不法行為 問166", q3: "総則 問29", r1: "総則問28 (D56)", r3: "債権総論問90 (D54)", r7: "不法行為問163 (D50)" },
+            { day: 58, date: "06/22", dow: "月", q1: "物権 問58", q2: "親族 問182", q3: "", r1: "契約問128 (D57)", r3: "不法行為問165 (D55)", r7: "債権総論問89 (D51)" },
+            { day: 59, date: "06/23", dow: "火", q1: "債権総論 問92", q2: "契約 問129", q3: "", r1: "物権問58 (D58)", r3: "総則問28 (D56)", r7: "不法行為問164 (D52)" },
+            { day: 60, date: "06/24", dow: "水", q1: "不法行為 問167", q2: "総則 問30", q3: "", r1: "債権総論問92 (D59)", r3: "契約問128 (D57)", r7: "総則問27 (D53)" },
+            { day: 61, date: "06/25", dow: "木", q1: "物権 問59", q2: "相続 問201", q3: "", r1: "不法行為問167 (D60)", r3: "物権問58 (D58)", r7: "債権総論問90 (D54)" },
+            { day: 62, date: "06/26", dow: "金", q1: "債権総論 問93", q2: "契約 問130", q3: "", r1: "物権問59 (D61)", r3: "債権総論問92 (D59)", r7: "不法行為問165 (D55)" },
+            { day: 63, date: "06/27", dow: "土", q1: "不法行為 問168", q2: "総則 問31", q3: "物権 問60", r1: "債権総論問93 (D62)", r3: "不法行為問167 (D60)", r7: "総則問28 (D56)" },
+            { day: 64, date: "06/28", dow: "日", q1: "債権総論 問94", q2: "親族 問183", q3: "総則 問32", r1: "不法行為問168 (D63)", r3: "物権問59 (D61)", r7: "契約問128 (D57)" },
+            { day: 65, date: "06/29", dow: "月", q1: "契約 問131", q2: "物権 問61", q3: "", r1: "債権総論問94 (D64)", r3: "債権総論問93 (D62)", r7: "物権問58 (D58)" },
+            { day: 66, date: "06/30", dow: "火", q1: "不法行為 問169", q2: "債権総論 問95", q3: "", r1: "契約問131 (D65)", r3: "不法行為問168 (D63)", r7: "債権総論問92 (D59)" },
+            { day: 67, date: "07/01", dow: "水", q1: "総則 問33", q2: "相続 問202", q3: "", r1: "不法行為問169 (D66)", r3: "債権総論問94 (D64)", r7: "不法行為問167 (D60)" },
+            { day: 68, date: "07/02", dow: "木", q1: "物権 問62", q2: "契約 問132", q3: "", r1: "総則問33 (D67)", r3: "契約問131 (D65)", r7: "物権問59 (D61)" },
+            { day: 69, date: "07/03", dow: "金", q1: "債権総論 問96", q2: "総則 問34", q3: "", r1: "物権問62 (D68)", r3: "不法行為問169 (D66)", r7: "債権総論問93 (D62)" },
+            { day: 70, date: "07/04", dow: "土", q1: "契約 問133", q2: "親族 問184", q3: "総則 問35", r1: "債権総論問96 (D69)", r3: "総則問33 (D67)", r7: "不法行為問168 (D63)" },
+            { day: 71, date: "07/05", dow: "日", q1: "不法行為 問170", q2: "物権 問63", q3: "債権総論 問97", r1: "契約問133 (D70)", r3: "物権問62 (D68)", r7: "債権総論問94 (D64)" },
+            { day: 72, date: "07/06", dow: "月", q1: "契約 問134", q2: "物権 問64", q3: "親族 問193", r1: "不法行為問170 (D71)", r3: "債権総論問96 (D69)", r7: "契約問131 (D65)" },
+            { day: 73, date: "07/07", dow: "火", q1: "不法行為 問171", q2: "相続 問203", q3: "親族 問194", r1: "契約問134 (D72)", r3: "契約問133 (D70)", r7: "不法行為問169 (D66)" },
+            { day: 74, date: "07/08", dow: "水", q1: "物権 問65", q2: "債権総論 問98", q3: "", r1: "不法行為問171 (D73)", r3: "不法行為問170 (D71)", r7: "総則問33 (D67)" },
+            { day: 75, date: "07/09", dow: "木", q1: "契約 問135", q2: "不法行為 問172", q3: "", r1: "物権問65 (D74)", r3: "契約問134 (D72)", r7: "物権問62 (D68)" },
+            { day: 76, date: "07/10", dow: "金", q1: "物権 問66", q2: "親族 問185", q3: "", r1: "契約問135 (D75)", r3: "不法行為問171 (D73)", r7: "債権総論問96 (D69)" },
+            { day: 77, date: "07/11", dow: "土", q1: "債権総論 問99", q2: "契約 問136", q3: "物権 問67", r1: "物権問66 (D76)", r3: "物権問65 (D74)", r7: "契約問133 (D70)" },
+            { day: 78, date: "07/12", dow: "日", q1: "不法行為 問173", q2: "物権 問68", q3: "債権総論 問100", r1: "債権総論問99 (D77)", r3: "契約問135 (D75)", r7: "不法行為問170 (D71)" },
+            { day: 79, date: "07/13", dow: "月", q1: "契約 問137", q2: "相続 問204", q3: "", r1: "不法行為問173 (D78)", r3: "物権問66 (D76)", r7: "契約問134 (D72)" },
+            { day: 80, date: "07/14", dow: "火", q1: "不法行為 問174", q2: "物権 問69", q3: "", r1: "契約問137 (D79)", r3: "債権総論問99 (D77)", r7: "不法行為問171 (D73)" },
+            { day: 81, date: "07/15", dow: "水", q1: "債権総論 問101", q2: "契約 問138", q3: "", r1: "不法行為問174 (D80)", r3: "不法行為問173 (D78)", r7: "物権問65 (D74)" },
+            { day: 82, date: "07/16", dow: "木", q1: "不法行為 問175", q2: "親族 問186", q3: "", r1: "債権総論問101 (D81)", r3: "契約問137 (D79)", r7: "契約問135 (D75)" },
+            { day: 83, date: "07/17", dow: "金", q1: "物権 問70", q2: "債権総論 問102", q3: "", r1: "不法行為問175 (D82)", r3: "不法行為問174 (D80)", r7: "物権問66 (D76)" },
+            { day: 84, date: "07/18", dow: "土", q1: "契約 問139", q2: "債権総論 問103", q3: "相続 問205", r1: "物権問70 (D83)", r3: "債権総論問101 (D81)", r7: "債権総論問99 (D77)" },
+            { day: 85, date: "07/19", dow: "日", q1: "契約 問140", q2: "相続 問206", q3: "債権総論 問104", r1: "契約問139 (D84)", r3: "不法行為問175 (D82)", r7: "不法行為問173 (D78)" },
+            { day: 86, date: "07/20", dow: "月", q1: "債権総論 問105", q2: "債権総論 問106", q3: "", r1: "契約問140 (D85)", r3: "物権問70 (D83)", r7: "契約問137 (D79)" },
+            { day: 87, date: "07/21", dow: "火", q1: "債権総論 問107", q2: "", q3: "", r1: "債権総論問105 (D86)", r3: "契約問139 (D84)", r7: "不法行為問174 (D80)" },
+            { day: 88, date: "07/22", dow: "水", q1: "親族 問187", q2: "", q3: "", r1: "債権総論問107 (D87)", r3: "契約問140 (D85)", r7: "債権総論問101 (D81)" },
+            { day: 89, date: "07/23", dow: "木", q1: "", q2: "", q3: "", r1: "親族問187 (D88)", r3: "債権総論問105 (D86)", r7: "不法行為問175 (D82)" },
+            { day: 90, date: "07/24", dow: "金", q1: "", q2: "", q3: "", r1: "債権総論問107 (D87)", r3: "物権問70 (D83)", r7: "" },
+            { day: 91, date: "07/25", dow: "土", q1: "相続 問207", q2: "親族 問188", q3: "", r1: "親族問187 (D88)", r3: "契約問139 (D84)", r7: "" },
+            { day: 92, date: "07/26", dow: "日", q1: "相続 問208", q2: "", q3: "", r1: "相続問207 (D91)", r3: "契約問140 (D85)", r7: "" },
+            { day: 93, date: "07/27", dow: "月", q1: "", q2: "", q3: "", r1: "相続問208 (D92)", r3: "債権総論問105 (D86)", r7: "" },
+            { day: 94, date: "07/28", dow: "火", q1: "親族 問189", q2: "", q3: "", r1: "相続問207 (D91)", r3: "債権総論問107 (D87)", r7: "" },
+            { day: 95, date: "07/29", dow: "水", q1: "", q2: "", q3: "", r1: "親族問189 (D94)", r3: "相続問208 (D92)", r7: "親族問187 (D88)" },
+            { day: 96, date: "07/30", dow: "木", q1: "", q2: "", q3: "", r1: "", r3: "", r7: "" },
+            { day: 97, date: "07/31", dow: "金", q1: "相続 問209", q2: "", q3: "", r1: "親族問189 (D94)", r3: "", r7: "" },
+            { day: 98, date: "08/01", dow: "土", q1: "相続 問210", q2: "", q3: "", r1: "相続問209 (D97)", r3: "相続問207 (D91)", r7: "" },
+            { day: 99, date: "08/02", dow: "日", q1: "親族 問190", q2: "", q3: "", r1: "相続問210 (D98)", r3: "相続問208 (D92)", r7: "" },
+            { day: 100, date: "08/03", dow: "月", q1: "親族 問191", q2: "", q3: "", r1: "親族問190 (D99)", r3: "相続問209 (D97)", r7: "" }
+        ];
+
+        let checkedStates = {};
+        let currentFilter = 'active';
+
+        // データの再構築を確実に反映させるため、保存キー名をさらに更新
+        const STORAGE_KEY = 'minpo_iphone_progress_v3'; 
+
+        function initApp() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                checkedStates = JSON.parse(savedData);
+            } else {
+                scheduleData.forEach(d => {
+                    // Day 38 (6月2日: 問題121) までを初期状態で完了済みとする
+                    const isCompleted = d.day <= 38;
+
+                    if (d.q1) checkedStates[`D${d.day}_q1`] = isCompleted;
+                    if (d.q2) checkedStates[`D${d.day}_q2`] = isCompleted;
+                    if (d.q3) checkedStates[`D${d.day}_q3`] = isCompleted;
+                    if (d.r1) checkedStates[`D${d.day}_r1`] = isCompleted;
+                    if (d.r3) checkedStates[`D${d.day}_r3`] = isCompleted;
+                    if (d.r7) checkedStates[`D${d.day}_r7`] = isCompleted;
+                });
+                saveToStorage();
+            }
+            renderSchedule();
+            updateProgress();
+        }
+
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedStates));
+        }
+
+        function renderSchedule() {
+            const grid = document.getElementById('scheduleGrid');
+            grid.innerHTML = '';
+
+            scheduleData.forEach(d => {
+                const keys = {
+                    q1: `D${d.day}_q1`, q2: `D${d.day}_q2`, q3: `D${d.day}_q3`,
+                    r1: `D${d.day}_r1`, r3: `D${d.day}_r3`, r7: `D${d.day}_r7`
+                };
+
+                const availableTasks = [];
+                if (d.q1) availableTasks.push(keys.q1);
+                if (d.q2) availableTasks.push(keys.q2);
+                if (d.q3) availableTasks.push(keys.q3);
+                if (d.r1) availableTasks.push(keys.r1);
+                if (d.r3) availableTasks.push(keys.r3);
+                if (d.r7) availableTasks.push(keys.r7);
+
+                const isDayCompleted = availableTasks.length > 0 && availableTasks.every(k => checkedStates[k] === true);
+
+                if (currentFilter === 'active' && isDayCompleted) return;
+                if (currentFilter === 'completed' && !isDayCompleted && availableTasks.length > 0) return;
+
+                const card = document.createElement('div');
+                card.className = `day-card ${isDayCompleted ? 'completed' : ''}`;
+                card.id = `card_D${d.day}`;
+
+                // --- 日付とDayの表示位置入れ替え ---
+                let html = `
+                    <div class="day-meta">
+                        <div class="day-num">${d.date}</div>
+                        <div class="day-date">Day ${d.day} (${d.dow})</div>
+                    </div>
+                    <div class="day-tasks">
+                `;
+
+                if (d.q1 || d.q2 || d.q3) {
+                    html += `<div class="task-group"><div class="group-title">新規</div>`;
+                    if (d.q1) html += createTaskItemHTML(keys.q1, d.q1);
+                    if (d.q2) html += createTaskItemHTML(keys.q2, d.q2);
+                    if (d.q3) html += createTaskItemHTML(keys.q3, d.q3);
+                    html += `</div>`;
+                }
+
+                if (d.r1 || d.r3 || d.r7) {
+                    html += `<div class="task-group"><div class="group-title">復習</div>`;
+                    if (d.r1) html += createTaskItemHTML(keys.r1, `翌日: ${d.r1}`);
+                    if (d.r3) html += createTaskItemHTML(keys.r3, `3日後: ${d.r3}`);
+                    if (d.r7) html += createTaskItemHTML(keys.r7, `1週間: ${d.r7}`);
+                    html += `</div>`;
+                }
+
+                if (availableTasks.length === 0) {
+                    html += `<div class="break-day">調整日（タスクなし）</div>`;
+                }
+
+                html += `</div>`;
+                card.innerHTML = html;
+                grid.appendChild(card);
+            });
+        }
+
+        function createTaskItemHTML(key, text) {
+            const isChecked = checkedStates[key] || false;
+            return `
+                <label class="task-item">
+                    <input type="checkbox" id="${key}" ${isChecked ? 'checked' : ''} onchange="toggleTask('${key}')">
+                    <span class="task-text ${isChecked ? 'checked' : ''}" id="text_${key}">${text}</span>
+                </label>
+            `;
+        }
+
+        function toggleTask(key) {
+            const checkbox = document.getElementById(key);
+            const textSpan = document.getElementById(`text_${key}`);
+            
+            checkedStates[key] = checkbox.checked;
+            
+            if (checkbox.checked) {
+                textSpan.classList.add('checked');
+            } else {
+                textSpan.classList.remove('checked');
+            }
+
+            saveToStorage();
+            updateProgress();
+
+            const dayNum = key.split('_')[0].replace('D', '');
+            checkDayCompletion(parseInt(dayNum));
+        }
+
+        function checkDayCompletion(dayNum) {
+            const d = scheduleData.find(item => item.day === dayNum);
+            const keys = [`D${dayNum}_q1`, `D${dayNum}_q2`, `D${dayNum}_q3`, `D${dayNum}_r1`, `D${dayNum}_r3`, `D${dayNum}_r7`];
+            const availableKeys = keys.filter(k => checkedStates[k] !== undefined);
+            const isAllDone = availableKeys.length > 0 && availableKeys.every(k => checkedStates[k] === true);
+            
+            const card = document.getElementById(`card_D${dayNum}`);
+            if (card) {
+                if (isAllDone) {
+                    card.classList.add('completed');
+                } else {
+                    card.classList.remove('completed');
+                }
+            }
+        }
+
+        function updateProgress() {
+            const totalTasks = Object.keys(checkedStates).length;
+            const completedTasks = Object.values(checkedStates).filter(v => v === true).length;
+            let percentage = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+            document.getElementById('progressBar').style.width = `${percentage}%`;
+            document.getElementById('progressText').innerText = `${percentage}% 完了 (${completedTasks}/${totalTasks})`;
+        }
+
+        function filterDays(type) {
+            currentFilter = type;
+            document.querySelectorAll('.filter-buttons button').forEach(btn => btn.classList.remove('active'));
+            
+            if (type === 'all') document.getElementById('btnAll').classList.add('active');
+            if (type === 'active') document.getElementById('btnActive').classList.add('active');
+            if (type === 'completed') document.getElementById('btnCompleted').classList.add('active');
+            
+            renderSchedule();
+        }
+
+        function resetAll() {
+            if (confirm('進捗をすべて消去して初期化しますか？')) {
+                localStorage.removeItem(STORAGE_KEY);
+                checkedStates = {};
+                initApp();
+            }
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
